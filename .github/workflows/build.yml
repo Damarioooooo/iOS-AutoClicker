@@ -12,12 +12,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Theos
         run: |
-          git clone --depth 1 https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          git -C "$GITHUB_WORKSPACE/theos" submodule update --init --recursive
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
       - name: Install toolchain
         run: |
           brew install ldid
           echo "$GITHUB_WORKSPACE/theos/bin" >> "$GITHUB_PATH"
+      - name: Verify packaging helper
+        run: |
+          test -x "$THEOS/bin/dm.pl"
+          "$THEOS/bin/dm.pl" --help >/dev/null
       - name: Build package
         env:
           THEOS: ${{ github.workspace }}/theos
