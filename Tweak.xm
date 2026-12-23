@@ -158,7 +158,10 @@
         indicator.layer.cornerRadius = 10;
         indicator.center = CGPointMake(model.x, model.y);
         indicator.hidden = !model.isEnabled;
-        indicator.userInteractionEnabled = NO; // 不阻挡点击
+        indicator.userInteractionEnabled = YES;
+        indicator.tag = i;
+        UIPanGestureRecognizer *indicatorPan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handleIndicatorPan:)];
+        [indicator addGestureRecognizer:indicatorPan];
         
         UILabel *numLbl = [[UILabel alloc] initWithFrame:indicator.bounds];
         numLbl.text = [NSString stringWithFormat:@"%d", i+1];
@@ -305,6 +308,24 @@
 }
 
 #pragma mark - 交互逻辑
+
+- (void)handleIndicatorPan:(UIPanGestureRecognizer *)recognizer {
+    NSInteger index = recognizer.view.tag;
+    if (index < 0 || index >= self.points.count) return;
+    CGPoint location = [recognizer locationInView:self.overlayWindow];
+    CGSize size = self.overlayWindow.bounds.size;
+    location.x = MAX(0, MIN(location.x, size.width));
+    location.y = MAX(0, MIN(location.y, size.height));
+    self.points[index].x = location.x;
+    self.points[index].y = location.y;
+    self.points[index].indicatorView.center = location;
+    if (index < self.xSliders.count) self.xSliders[index].value = location.x;
+    if (index < self.ySliders.count) self.ySliders[index].value = location.y;
+    if (recognizer.state == UIGestureRecognizerStateEnded ||
+        recognizer.state == UIGestureRecognizerStateChanged) {
+        [self saveSettings];
+    }
+}
 
 - (void)handleDeviceRotation {
     if (!self.overlayWindow) return;
