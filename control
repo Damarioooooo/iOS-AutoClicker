@@ -1,1 +1,8 @@
-{ Filter = { Executables = ( "FunRun3" ); }; }
+Package: com.damarioooooo.simpleautoclicker
+Name: SimpleAutoClicker
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Experimental movable autoclicker overlay scaffold
+Maintainer: Damarioooooo
+Author: Damarioooooo
+Section: Tweaks
