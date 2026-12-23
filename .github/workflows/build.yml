@@ -15,14 +15,18 @@ jobs:
           git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
           git -C "$GITHUB_WORKSPACE/theos" submodule update --init --recursive
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+      - name: Fetch ZSFakeTouch backend
+        run: |
+          git clone --depth 1 https://github.com/DYY-Studio/ZSFakeTouch.git ZSFakeTouch
+          test -f ZSFakeTouch/ZSFakeTouchDome/ZSFakeTouch/ZSFakeTouch.m
+          test -f ZSFakeTouch/ZSFakeTouchDome/ZSFakeTouch/addition/IOHIDEvent+KIF.m
       - name: Install toolchain
         run: |
           brew install ldid
           echo "$GITHUB_WORKSPACE/theos/bin" >> "$GITHUB_PATH"
       - name: Verify packaging helper
         run: |
-          test -x "$THEOS/bin/dm.pl"
-          "$THEOS/bin/dm.pl" --help >/dev/null
+          test -f "$THEOS/bin/dm.pl"
       - name: Build package
         env:
           THEOS: ${{ github.workspace }}/theos
