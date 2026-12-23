@@ -1,0 +1,31 @@
+name: Build iOS dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          git clone --depth 1 https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+      - name: Install toolchain
+        run: |
+          brew install ldid
+          echo "$GITHUB_WORKSPACE/theos/bin" >> "$GITHUB_PATH"
+      - name: Build package
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: make package FINALPACKAGE=1
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpleAutoClicker-package
+          path: packages/*.deb
+          if-no-files-found: error
+          retention-days: 14
